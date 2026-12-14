@@ -27,10 +27,24 @@ export interface CliCapabilities {
 
 let caps: CliCapabilities | undefined;
 
+/**
+ * The native installer puts claude.exe on PATH, which Node can start without a shell.
+ * An npm-installed claude.cmd on Windows needs a shell. Detect once.
+ */
+let useShell: boolean | undefined;
+function needsShell(bin: string): boolean {
+  if (useShell !== undefined) return useShell;
+  if (!IS_WIN) return (useShell = false);
+  const direct = spawnSync(bin, ['--version'], { encoding: 'utf8' });
+  useShell = !!direct.error;
+  return useShell;
+}
+
 /** Read `claude --help` once and note which flags this CLI version supports. */
 export function cliCapabilities(bin = process.env.CLAUDE_BIN ?? 'claude'): CliCapabilities {
   if (caps) return caps;
-  const run = (args: string[]) => spawnSync(bin, args, { encoding: 'utf8', shell: IS_WIN });
+  const shell = needsShell(bin);
+  const run = (args: string[]) => spawnSync(bin, args, { encoding: 'utf8', shell });
   const v = run(['--version']);
   if (v.error || v.status !== 0) {
     throw new Error(`Could not run "${bin} --version". Install Claude Code and sign in first (see README). ${v.error?.message ?? v.stderr}`);
@@ -111,10 +125,12 @@ export async function runClaude(input: RunInput): Promise<RunOutput> {
 
   const started = Date.now();
   const res = await new Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }>((done) => {
-    const child = spawn(process.env.CLAUDE_BIN ?? 'claude', args.map((a) => (IS_WIN && (a === '' || /\s/.test(a)) ? `"${a}"` : a)), {
+    const bin = process.env.CLAUDE_BIN ?? 'claude';
+    const shell = needsShell(bin);
+    const child = spawn(bin, shell ? args.map((a) => (a === '' || /\s/.test(a) ? `"${a}"` : a)) : args, {
       cwd: work,
       env,
-      shell: IS_WIN,
+      shell,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stdout = '';
