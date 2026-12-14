@@ -1,0 +1,50 @@
+[
+  {
+    "endpoints": 20,
+    "classic_bytes": 7354,
+    "codemode_bytes": 1167,
+    "classic_tokens_est": 1839,
+    "codemode_tokens_est": 292,
+    "ratio": 6.3
+  },
+  {
+    "endpoints": 60,
+    "classic_bytes": 23014,
+    "codemode_bytes": 1496,
+    "classic_tokens_est": 5754,
+    "codemode_tokens_est": 374,
+    "ratio": 15.4
+  },
+  {
+    "endpoints": 100,
+    "classic_bytes": 33744,
+    "codemode_bytes": 1497,
+    "classic_tokens_est": 8436,
+    "codemode_tokens_est": 374,
+    "ratio": 22.5
+  },
+  {
+    "endpoints": 200,
+    "classic_bytes": 69123,
+    "codemode_bytes": 1497,
+    "classic_tokens_est": 17281,
+    "codemode_tokens_est": 374,
+    "ratio": 46.2
+  },
+  {
+    "endpoints": 300,
+    "classic_bytes": 102127,
+    "codemode_bytes": 1497,
+    "classic_tokens_est": 25532,
+    "codemode_tokens_est": 374,
+    "ratio": 68.2
+  },
+  {
+    "endpoints": 500,
+    "classic_bytes": 157927,
+    "codemode_bytes": 1497,
+    "classic_tokens_est": 39482,
+    "codemode_tokens_est": 374,
+    "ratio": 105.5
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "name": "mcp-vs-codemode-icm",
+  "version": "0.1.0",
+  "description": "Benchmark: classic MCP tool calling vs Code Mode (search + execute) on a mock incentive-compensation (ICM) API that implements a real sales incentive plan.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "gen": "node src/data/generate.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test",
+    "serve:classic": "node src/mcp/server.ts --mode classic --tools 60",
+    "serve:codemode": "node src/mcp/server.ts --mode codemode --tools 60",
+    "examples": "node src/plan/examples.ts",
+    "overhead": "node bench/overhead.ts",
+    "preflight": "node bench/preflight.ts",
+    "bench": "node bench/run.ts",
+    "pilot": "node bench/run.ts --repeats 1",
+    "sweep": "node bench/run.ts --tasks T0 --tools 20,60,200,500 --repeats 3",
+    "report": "node bench/report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  }
+}
