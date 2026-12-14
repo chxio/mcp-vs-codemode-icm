@@ -20,6 +20,11 @@ import vm from 'node:vm';
 interface RunMsg { type: 'run'; code: string; maxCalls: number; methods: string[] }
 interface ResultMsg { type: 'result'; id: number; ok: boolean; value?: unknown; error?: { code: string; message: string } }
 
+// On Windows, libuv always copies a few system variables (PATH, USERNAME, TEMP, …) into a
+// child process even when it is given an empty environment. Clear them before any agent
+// code runs, so the sandbox sees no environment on every platform.
+for (const key of Object.keys(process.env)) delete process.env[key];
+
 const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
 let nextId = 1;
 let calls = 0;

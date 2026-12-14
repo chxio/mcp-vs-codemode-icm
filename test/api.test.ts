@@ -163,6 +163,7 @@ describe('graders', () => {
 
 describe('Code Mode sandbox', () => {
   it('blocks file writes, child processes and environment access', async () => {
+    process.env.BENCH_TEST_SECRET = 'must-not-leak';
     const r = await execute(
       `const P = api.payees.get.constructor('return process')(); const res = {};
        try { P.getBuiltinModule('fs').writeFileSync('pwned.txt', 'x'); res.fs = 'WROTE'; } catch (e) { res.fs = 'blocked'; }
@@ -172,6 +173,7 @@ describe('Code Mode sandbox', () => {
       ctx,
       { timeoutMs: 10_000 },
     );
+    delete process.env.BENCH_TEST_SECRET;
     assert.ok(r.ok, r.output);
     assert.deepEqual(JSON.parse(r.output), { fs: 'blocked', cp: 'blocked', env: 0 });
   });
