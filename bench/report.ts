@@ -148,13 +148,26 @@ function main(): void {
     lines.push(`| ${c.task} | ${c.arm} | ${c.tools} | ${c.n} | ${fmt(c.success_rate * 100)}% | ${fmt(c.tokens)} | ${fmt(c.turns, 1)} | ${fmt(c.tool_calls, 1)} | ${fmt(c.api_calls, 1)} | ${fmt(c.result_kb, 1)} | ${fmt(c.seconds, 1)} | ${fmt(c.cost_usd, 3)} |`);
   }
 
-  // Head-to-head: classic vs codemode at the same size.
-  lines.push('', '## Classic MCP vs Code Mode', '', '| Task | Endpoints | Classic tokens | Code Mode tokens | Code Mode saves | Classic correct | Code Mode correct |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
-  for (const c of cells.filter((x) => x.arm === 'classic')) {
-    const m = cells.find((x) => x.arm === 'codemode' && x.task === c.task && x.tools === c.tools);
-    if (!m) continue;
-    const save = 1 - m.tokens / c.tokens;
-    lines.push(`| ${c.task} | ${c.tools} | ${fmt(c.tokens)} | ${fmt(m.tokens)} | ${fmt(save * 100)}% | ${fmt(c.success_rate * 100)}% | ${fmt(m.success_rate * 100)}% |`);
+  // Three-way comparison at each API size: cost is the fairest single number (cache reads are cheap,
+  // cache writes and output are not), so it leads; tokens, turns, data and time follow.
+  const armOrder = ['classic', 'classic-toolsearch', 'codemode'];
+  for (const tools of [...new Set(cells.map((c) => c.tools))].sort((a, b) => a - b)) {
+    const at = cells.filter((c) => c.tools === tools && c.task !== 'T0');
+    const arms = armOrder.filter((a) => at.some((c) => c.arm === a));
+    if (arms.length < 2) continue;
+    lines.push('', `## Head to head at ${tools} endpoints (medians)`, '');
+    lines.push(`| Task | ${arms.map((a) => `${a} $`).join(' | ')} | Code Mode vs cheapest other | ${arms.map((a) => `${a} turns`).join(' | ')} | ${arms.map((a) => `${a} KB to model`).join(' | ')} | ${arms.map((a) => `${a} s`).join(' | ')} | Correct |`);
+    lines.push(`| --- | ${arms.map(() => '---:').join(' | ')} | ---: | ${arms.map(() => '---:').join(' | ')} | ${arms.map(() => '---:').join(' | ')} | ${arms.map(() => '---:').join(' | ')} | --- |`);
+    for (const task of [...new Set(at.map((c) => c.task))].sort()) {
+      const row = arms.map((a) => at.find((c) => c.task === task && c.arm === a));
+      const cm = at.find((c) => c.task === task && c.arm === 'codemode');
+      const others = row.filter((c): c is Cell => !!c && c.arm !== 'codemode');
+      const best = others.length ? Math.min(...others.map((c) => c.cost_usd)) : Number.NaN;
+      const vs = cm && Number.isFinite(best) ? (cm.cost_usd <= best ? `${fmt(best / cm.cost_usd, 1)}× cheaper` : `${fmt(cm.cost_usd / best, 1)}× dearer`) : '–';
+      lines.push(
+        `| ${task} | ${row.map((c) => fmt(c?.cost_usd ?? Number.NaN, 3)).join(' | ')} | ${vs} | ${row.map((c) => fmt(c?.turns ?? Number.NaN, 0)).join(' | ')} | ${row.map((c) => fmt(c?.result_kb ?? Number.NaN, 0)).join(' | ')} | ${row.map((c) => fmt(c?.seconds ?? Number.NaN, 0)).join(' | ')} | ${row.map((c) => (c ? `${fmt(c.success_rate * 100)}%` : '–')).join(' / ')} |`,
+      );
+    }
   }
   lines.push('', 'Charts: `results/charts/`.', '');
   writeFileSync(join(RESULTS, 'summary.md'), lines.join('\n'));
