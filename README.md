@@ -69,6 +69,21 @@ Per run: tokens (input including cache, plus output), turns, tool calls, API cal
 
 Token columns are bytes ÷ 4 estimates. Code Mode's footprint stays flat as the API grows. Classic MCP pays this on **every turn** of every conversation.
 
+### Start-up cost as the API grows (measured)
+
+Input tokens for a "reply OK" prompt with no tool use, median of 2–4 runs (Claude Code 2.1.347 + Sonnet). This is what each setup pays before doing any work, on every conversation.
+
+| API endpoints | Classic MCP | Classic + tool search | Code Mode |
+| ---: | ---: | ---: | ---: |
+| 20 | 30,368 | 14,458 | 27,402 |
+| 60 | 37,305 | 14,965 | 27,519 |
+| 200 | 57,508 | 16,798 | 27,530 |
+| 500 | 96,793 | 20,959 | 27,535 |
+
+Classic MCP grows by about 66k tokens from 20 to 500 endpoints; Code Mode grows by 133. Tool search is smallest because it also defers Claude Code's own built-in tools, but it does not reduce data movement (next table).
+
+![Start-up input tokens by API size](results/charts/overhead-sweep.svg)
+
 ### Live runs (Claude Code 2.1.347 + Sonnet, 60 endpoints)
 
 6 tasks × 3 setups × 3 samples = 54 graded runs, all correct. Medians below; cost is the API-equivalent figure Claude Code reports (a Pro plan is not billed per run).
