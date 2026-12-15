@@ -147,7 +147,6 @@ The data-heavy classic runs (T3–T6) are the expensive ones. Run the pilot firs
 
 - LinkedIn post: [Code Mode vs MCP benchmark](https://www.linkedin.com/feed/update/urn:li:activity:7538473283634020352/)
 - LinkedIn carousel (6 pages, PDF): [docs/media/Code-Mode-vs-MCP-carousel.pdf](docs/media/Code-Mode-vs-MCP-carousel.pdf)
-- Explainer video script (5–5.5 min): [docs/video-script.md](docs/video-script.md)
 - Architecture deep dive: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Repository map
@@ -161,7 +160,7 @@ src/mcp/         zero-dependency stdio MCP server (classic and codemode modes)
 bench/           tasks + oracle, Claude Code runner, preflight, report, offline overhead
 test/            node:test suites (35 tests)
 results/         runs-fy2027.jsonl (all runs), summary.md/.json, charts/, archive/ (pilot)
-docs/            ARCHITECTURE.md, incentive-plan.md, video-script.md, media/ (carousel PDF)
+docs/            ARCHITECTURE.md, incentive-plan.md, media/ (carousel PDF)
 ```
 
 New runs append to `results/runs.jsonl`. To rebuild the published summary and charts from the committed data: `RUNS_FILE=results/runs-fy2027.jsonl npm run report` (PowerShell: `$env:RUNS_FILE="results/runs-fy2027.jsonl"; npm run report`).

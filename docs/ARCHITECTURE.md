@@ -174,26 +174,26 @@ Prompt caching changes the price of re-reading (cache reads are much cheaper tha
 ```mermaid
 flowchart TB
   subgraph Bench["bench/"]
-    R[run.ts] --> CL[claude.ts<br/>claude -p, per-arm env]
-    R --> T[tasks.ts<br/>prompts, oracle, graders]
-    REP[report.ts] --> OUT[(results/)]
+    R["run.ts"] --> CL["claude.ts<br/>claude -p, per-arm env"]
+    R --> T["tasks.ts<br/>prompts, oracle, graders"]
+    REP["report.ts"] --> OUT[("results/")]
   end
   subgraph Server["src/mcp/server.ts (stdio JSON-RPC)"]
-    CLS[classic: tools = endpoints]
-    CMD[codemode: search + execute]
+    CLS["classic: tools = endpoints"]
+    CMD["codemode: search + execute"]
   end
   subgraph CodeMode["src/codemode/"]
-    SR[search.ts + typegen.ts]
-    SB[sandbox.ts ⇄ sandbox-child.ts]
+    SR["search.ts + typegen.ts"]
+    SB["sandbox.ts ⇄ sandbox-child.ts"]
   end
   subgraph API["src/api/"]
-    REG[registry.ts<br/>buildSurface(N), invoke()]
-    CORE[core.ts: 20 FY2027 endpoints]
-    PAD[padding.ts: 512 enterprise endpoints]
-    VAL[validate.ts]
+    REG["registry.ts<br/>buildSurface(N), invoke()"]
+    CORE["core.ts: 20 FY2027 endpoints"]
+    PAD["padding.ts: 512 enterprise endpoints"]
+    VAL["validate.ts"]
   end
   subgraph Plan["src/plan/"]
-    ENG[engine.ts] --- CFG[config.ts / curves.ts / periods.ts]
+    ENG["engine.ts"] --- CFG["config.ts / curves.ts / periods.ts"]
   end
   CL -- "spawns via --mcp-config" --> Server
   CLS --> REG
@@ -202,7 +202,7 @@ flowchart TB
   REG --> CORE --> ENG
   REG --> PAD
   REG --> VAL
-  ENG --> D[(data/fy2027.json)]
+  ENG --> D[("data/fy2027.json")]
   T --> ENG
 ```
 
