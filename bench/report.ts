@@ -132,12 +132,15 @@ function sweepChart(cells: Cell[]): string {
 /* ----------------------------------------------------------------------------- main */
 
 function main(): void {
-  const file = join(RESULTS, 'runs.jsonl');
+  const file = process.env.RUNS_FILE ?? join(RESULTS, 'runs.jsonl');
   if (!existsSync(file)) {
     console.error('No results/runs.jsonl yet. Run `npm run pilot` first.');
     process.exit(1);
   }
-  const rows = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Row);
+  const all = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Row);
+  // Runs that never reached the model (usage limit, CLI failure) carry no measurements: leave them out.
+  const rows = all.filter((r) => r.ok || r.total_input_tokens > 0);
+  if (rows.length < all.length) console.error(`Skipped ${all.length - rows.length} runs that never reached the model (e.g. usage limit).`);
   const cells = summarise(rows);
   mkdirSync(join(RESULTS, 'charts'), { recursive: true });
 

@@ -57,6 +57,12 @@ async function main(): Promise<void> {
     i++;
     const want = p.t.oracle(ds, calc);
     const out = await runClaude({ arm: p.arm, toolCount: p.tc, prompt: p.t.prompt(ds), model: values.model ?? 'sonnet', maxTurns: p.t.maxTurns, timeoutMs: Number(values.timeout) * 1000 });
+    if (/hit your .{0,20}limit|usage limit|rate limit/i.test(out.result_text) && out.total_input_tokens === 0) {
+      console.log(`\n[${i}/${plan.length}] Stopped: Claude usage limit reached ("${out.result_text.slice(0, 80)}").`);
+      console.log(`Nothing was recorded for this run. ${i - 1} runs finished; re-run the same command after the limit resets.`);
+      process.exitCode = 2;
+      return;
+    }
     const got = p.t.id === 'T0' ? { reply: out.result_text.trim() } : extractAnswer(out.result_text);
     const grade = out.ok ? (got ? p.t.grade(got, want) : { correct: false, detail: 'no JSON answer in reply' }) : { correct: false, detail: out.error ?? 'run failed' };
     const row = {
