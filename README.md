@@ -11,6 +11,8 @@ The API is a mock **incentive compensation (ICM)** platform for a fictional comp
 
 ## Architecture
 
+Deep dive for specialists, with sequence diagrams, a token cost model, the sandbox threat model and production guidance: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 ```mermaid
 flowchart LR
   subgraph Agent["Claude Code (claude -p)"]
