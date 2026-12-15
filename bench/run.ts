@@ -56,7 +56,8 @@ async function main(): Promise<void> {
   for (const p of plan) {
     i++;
     const want = p.t.oracle(ds, calc);
-    const out = await runClaude({ arm: p.arm, toolCount: p.tc, prompt: p.t.prompt(ds), model: values.model ?? 'sonnet', maxTurns: p.t.maxTurns, timeoutMs: Number(values.timeout) * 1000 });
+    const runId = `${batch.replace(/[:.]/g, '-')}_${p.t.id}_${p.arm}_${p.tc}_${p.r}`;
+    const out = await runClaude({ arm: p.arm, toolCount: p.tc, prompt: p.t.prompt(ds), model: values.model ?? 'sonnet', maxTurns: p.t.maxTurns, timeoutMs: Number(values.timeout) * 1000, keepLogAs: join(RESULTS, 'server-logs', `${runId}.jsonl`) });
     if (/hit your .{0,20}limit|usage limit|rate limit/i.test(out.result_text) && out.total_input_tokens === 0) {
       console.log(`\n[${i}/${plan.length}] Stopped: Claude usage limit reached ("${out.result_text.slice(0, 80)}").`);
       console.log(`Nothing was recorded for this run. ${i - 1} runs finished; re-run the same command after the limit resets.`);
@@ -67,6 +68,7 @@ async function main(): Promise<void> {
     const grade = out.ok ? (got ? p.t.grade(got, want) : { correct: false, detail: 'no JSON answer in reply' }) : { correct: false, detail: out.error ?? 'run failed' };
     const row = {
       batch,
+      run_id: runId,
       ts: new Date().toISOString(),
       task: p.t.id,
       arm: p.arm,

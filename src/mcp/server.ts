@@ -129,6 +129,7 @@ export function createServer(opts: ServerOptions) {
       args_bytes: Buffer.byteLength(JSON.stringify(args ?? {})),
       result_bytes: Buffer.byteLength(result.content.map((c) => c.text).join('')),
       ms: Date.now() - started,
+      ...(result.isError ? { error: result.content.map((c) => c.text).join('').slice(0, 300) } : {}),
       ...extra,
     });
     return result;

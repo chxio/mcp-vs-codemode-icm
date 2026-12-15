@@ -3,9 +3,9 @@
  * returns its usage numbers. Works with a Claude Pro/Max subscription login; no API key needed.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 export type Arm = 'classic' | 'classic-toolsearch' | 'codemode';
 export const ARMS: readonly Arm[] = ['classic', 'classic-toolsearch', 'codemode'];
@@ -67,6 +67,8 @@ export interface RunInput {
   model: string;
   maxTurns: number;
   timeoutMs: number;
+  /** Keep the server's per-call log (tool, ok, error, bytes) at this path. */
+  keepLogAs?: string;
 }
 
 export interface RunOutput {
@@ -150,6 +152,10 @@ export async function runClaude(input: RunInput): Promise<RunOutput> {
   });
 
   const server = readServerLog(logPath);
+  if (input.keepLogAs && existsSync(logPath)) {
+    mkdirSync(dirname(input.keepLogAs), { recursive: true });
+    copyFileSync(logPath, input.keepLogAs);
+  }
   rmSync(work, { recursive: true, force: true });
 
   let parsed: Record<string, unknown> | null = null;

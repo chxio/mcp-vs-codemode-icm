@@ -21,7 +21,8 @@
     "bench": "node bench/run.ts",
     "pilot": "node bench/run.ts --repeats 1",
     "sweep": "node bench/run.ts --tasks T0 --tools 20,60,200,500 --repeats 3",
-    "report": "node bench/report.ts"
+    "report": "node bench/report.ts",
+    "inspect": "node bench/inspect-transcripts.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
