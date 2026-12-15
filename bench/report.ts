@@ -88,7 +88,7 @@ function barChart(cells: Cell[], tools: number): string {
   const arms = [...new Set(cells.filter((c) => c.tools === tools && c.task !== 'T0').map((c) => c.arm))].sort();
   if (!tasks.length || !arms.length) return '';
   const W = 760, H = 380, left = 70, bottom = 320, y0 = 70;
-  const max = Math.max(...cells.filter((c) => c.tools === tools).map((c) => c.tokens), 1);
+  const max = Math.max(...cells.filter((c) => c.tools === tools && c.task !== 'T0').map((c) => c.cost_usd), 0.001);
   const band = (W - left - 20) / tasks.length;
   const bw = Math.min(28, (band - 16) / arms.length);
   const y = (v: number) => bottom - (v / max) * (bottom - y0);
@@ -97,13 +97,13 @@ function barChart(cells: Cell[], tools: number): string {
       const c = cells.find((x) => x.task === t && x.arm === a && x.tools === tools);
       if (!c) return '';
       const x = left + i * band + 8 + j * bw;
-      return `<rect x="${x.toFixed(1)}" y="${y(c.tokens).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${(bottom - y(c.tokens)).toFixed(1)}" fill="${COLORS[a] ?? '#666'}"><title>${t} ${a}: ${fmt(c.tokens)} tokens</title></rect>`;
+      return `<rect x="${x.toFixed(1)}" y="${y(c.cost_usd).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${(bottom - y(c.cost_usd)).toFixed(1)}" fill="${COLORS[a] ?? '#666'}"><title>${t} ${a}: $${fmt(c.cost_usd, 3)}</title></rect><text x="${(x + (bw - 3) / 2).toFixed(1)}" y="${(y(c.cost_usd) - 6).toFixed(1)}" text-anchor="middle" font-size="11" fill="#333">${fmt(c.cost_usd, 2)}</text>`;
     }),
   );
   const labels = tasks.map((t, i) => `<text x="${(left + i * band + band / 2).toFixed(1)}" y="${bottom + 20}" text-anchor="middle" font-size="12" fill="#333">${t}</text>`);
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => `<text x="${left - 8}" y="${(y(max * f) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#666">${fmt((max * f) / 1000)}k</text><line x1="${left}" x2="${W - 20}" y1="${y(max * f).toFixed(1)}" y2="${y(max * f).toFixed(1)}" stroke="#eee"/>`);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => `<text x="${left - 8}" y="${(y(max * f) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#666">$${fmt(max * f, 2)}</text><line x1="${left}" x2="${W - 20}" y1="${y(max * f).toFixed(1)}" y2="${y(max * f).toFixed(1)}" stroke="#eee"/>`);
   const legend = arms.map((a, j) => `<rect x="${left + j * 170}" y="44" width="12" height="12" fill="${COLORS[a] ?? '#666'}"/><text x="${left + j * 170 + 18}" y="54" font-size="12" fill="#333">${a}</text>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><text x="${left}" y="26" font-size="16" font-weight="600" fill="#111">Median tokens per task (${tools} API endpoints)</text>${legend.join('')}${ticks.join('')}${bars.join('')}${labels.join('')}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><text x="${left}" y="26" font-size="16" font-weight="600" fill="#111">Median cost per task, USD (${tools} API endpoints)</text>${legend.join('')}${ticks.join('')}${bars.join('')}${labels.join('')}</svg>\n`;
 }
 
 function sweepChart(cells: Cell[]): string {
@@ -178,7 +178,7 @@ function main(): void {
 
   for (const tools of [...new Set(cells.map((c) => c.tools))]) {
     const svg = barChart(cells, tools);
-    if (svg) writeFileSync(join(RESULTS, 'charts', `tokens-by-task-${tools}.svg`), svg);
+    if (svg) writeFileSync(join(RESULTS, 'charts', `cost-by-task-${tools}.svg`), svg);
   }
   const sweep = sweepChart(cells);
   if (sweep) writeFileSync(join(RESULTS, 'charts', 'overhead-sweep.svg'), sweep);

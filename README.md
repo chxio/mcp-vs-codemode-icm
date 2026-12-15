@@ -99,6 +99,8 @@ Classic MCP grows by about 66k tokens from 20 to 500 endpoints; Code Mode grows 
 | T5 Reconciliation | 0.228 | 0.237 | **0.072** | **3.2× cheaper** | 49 / 51 / 3 | 27 / 30 / 8 | 50 / 50 / 9 |
 | T6 Deal scan + rules | 0.396 | 0.513 | **0.115** | **3.5× cheaper** | 14 / 18 / 6 | 37 / 39 / 18 | 128 / 168 / 16 |
 
+![Median cost per task by setup](results/charts/cost-by-task-60.svg)
+
 **The ranges do not overlap.** On every data-heavy task (T3–T6), Code Mode's most expensive run was cheaper than the cheapest run of either other setup. Raw per-run data: [`results/runs-fy2027.jsonl`](results/runs-fy2027.jsonl); summary: [`results/summary.md`](results/summary.md).
 
 **What it means**
@@ -143,21 +145,26 @@ The data-heavy classic runs (T3–T6) are the expensive ones. Run the pilot firs
 
 ## Media
 
+- LinkedIn post: [Code Mode vs MCP benchmark](https://www.linkedin.com/feed/update/urn:li:activity:7538473283634020352/)
 - LinkedIn carousel (6 pages, PDF): [docs/media/Code-Mode-vs-MCP-carousel.pdf](docs/media/Code-Mode-vs-MCP-carousel.pdf)
+- Explainer video script (5–5.5 min): [docs/video-script.md](docs/video-script.md)
 - Architecture deep dive: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Repository map
 
 ```
-src/plan/       plan constants, curves, periods, rounding, calculation engine
-src/data/       seeded generator → data/fy2027.json (committed, reproducible)
-src/api/        endpoint registry: 20 core + 512 enterprise endpoints, validation
-src/codemode/   search, TypeScript signature generation, sandbox
-src/mcp/        zero-dependency stdio MCP server (both modes)
-bench/          tasks + oracle, Claude Code runner, preflight, report, offline overhead
-test/           node:test suites
-docs/           incentive plan summary
+src/plan/        plan constants, payout curves, periods, rounding, calculation engine
+src/data/        seeded generator → data/fy2027.json (committed, reproducible)
+src/api/         endpoint registry: 20 core + 512 enterprise endpoints, validation
+src/codemode/    search, TypeScript signature generation, sandboxed execute
+src/mcp/         zero-dependency stdio MCP server (classic and codemode modes)
+bench/           tasks + oracle, Claude Code runner, preflight, report, offline overhead
+test/            node:test suites (35 tests)
+results/         runs-fy2027.jsonl (all runs), summary.md/.json, charts/, archive/ (pilot)
+docs/            ARCHITECTURE.md, incentive-plan.md, video-script.md, media/ (carousel PDF)
 ```
+
+New runs append to `results/runs.jsonl`. To rebuild the published summary and charts from the committed data: `RUNS_FILE=results/runs-fy2027.jsonl npm run report` (PowerShell: `$env:RUNS_FILE="results/runs-fy2027.jsonl"; npm run report`).
 
 ## The incentive plan
 
