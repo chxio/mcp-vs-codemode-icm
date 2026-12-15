@@ -141,6 +141,11 @@ The data-heavy classic runs (T3–T6) are the expensive ones. Run the pilot firs
 - **The sandbox is for a local benchmark.** It combines `node:vm` with Node's permission model (no file writes, no child processes, empty environment). Production Code Mode should use a real isolate boundary such as V8 isolates (workerd), Deno, or a container, and should restrict network access too.
 - **Search here is keyword-based.** Cloudflare's server-side variant lets the model run code against the API spec itself.
 
+## Media
+
+- LinkedIn carousel (6 pages, PDF): [docs/media/Code-Mode-vs-MCP-carousel.pdf](docs/media/Code-Mode-vs-MCP-carousel.pdf)
+- Architecture deep dive: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
 ## Repository map
 
 ```
