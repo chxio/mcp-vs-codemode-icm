@@ -7,7 +7,7 @@ Same API, same data, same model, same prompts. The only difference is how the ag
 
 The API is a mock **incentive compensation (ICM)** platform for a fictional company, Helix Payments, running a medium-complexity FY2027 sales incentive plan: quota seasonality, proration, split credit, 90-day clawbacks, accelerators and caps, manager rollups, MBO and a capped SPIFF. Every rule is implemented in a tested reference engine, which also produces the answer key.
 
-> Status: harness complete and tested. Live results: see [Results](#results) once the runs are done.
+> **Headline:** on data-heavy tasks, Code Mode cost **2.6–3.5× less** than the cheapest alternative and finished **2.1–3.4× faster**, with **54 of 54** graded runs correct across all setups. On one- or two-call lookups it was about 1.2× dearer. Claude Code's tool search had the smallest start-up footprint but no edge on data-heavy work.
 
 ## Architecture
 
@@ -69,9 +69,28 @@ Per run: tokens (input including cache, plus output), turns, tool calls, API cal
 
 Token columns are bytes ÷ 4 estimates. Code Mode's footprint stays flat as the API grows. Classic MCP pays this on **every turn** of every conversation.
 
-### Live runs (Claude Code + Sonnet)
+### Live runs (Claude Code 2.1.347 + Sonnet, 60 endpoints)
 
-_To be filled from `results/summary.md` after `npm run bench`._
+6 tasks × 3 setups × 3 samples = 54 graded runs, all correct. Medians below; cost is the API-equivalent figure Claude Code reports (a Pro plan is not billed per run).
+
+| Task | Classic $ | Tool search $ | **Code Mode $** | Code Mode vs cheapest other | Turns (C / TS / CM) | Seconds (C / TS / CM) | KB returned to model (C / TS / CM) |
+| --- | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
+| T1 Lookup | 0.049 | 0.056 | 0.059 | 1.2× dearer | 3 / 4 / 3 | 3 / 6 / 3 | 1 / 1 / 7 |
+| T2 Chain | 0.053 | 0.078 | 0.066 | 1.2× dearer | 4 / 6 / 3 | 4 / 9 / 6 | 1 / 2 / 8 |
+| T3 Aggregation | 0.264 | 0.279 | **0.090** | **2.9× cheaper** | 42 / 43 / 4 | 40 / 43 / 15 | 56 / 56 / 9 |
+| T4 Fan-out | 0.196 | 0.216 | **0.075** | **2.6× cheaper** | 41 / 42 / 3 | 21 / 27 / 8 | 43 / 43 / 11 |
+| T5 Reconciliation | 0.228 | 0.237 | **0.072** | **3.2× cheaper** | 49 / 51 / 3 | 27 / 30 / 8 | 50 / 50 / 9 |
+| T6 Deal scan + rules | 0.396 | 0.513 | **0.115** | **3.5× cheaper** | 14 / 18 / 6 | 37 / 39 / 18 | 128 / 168 / 16 |
+
+**The ranges do not overlap.** On every data-heavy task (T3–T6), Code Mode's most expensive run was cheaper than the cheapest run of either other setup. Raw per-run data: [`results/runs-fy2027.jsonl`](results/runs-fy2027.jsonl); summary: [`results/summary.md`](results/summary.md).
+
+**What it means**
+
+1. **Simple lookups: no winner.** Code Mode spends a search and a turn writing code; on a one- or two-call task that never pays back.
+2. **Tool search fixes tool-definition bloat, not data bloat.** It had the smallest start-up footprint (it defers even Claude Code's own tools), but on data-heavy tasks it cost the same as classic MCP or more, because every raw result still flows through the model.
+3. **Code Mode fixes both.** Rows are filtered inside the sandbox (49–82 API calls per task in one or two executions), so the model sees 9–16 KB instead of 43–168 KB and needs 3–6 turns instead of 14–51.
+
+Note that token totals mix cheap cache reads with expensive cache writes and output, so cost is the fairest single number; `results/summary.md` has the token columns too.
 
 ## Run it yourself
 
