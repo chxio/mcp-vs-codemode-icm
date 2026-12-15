@@ -121,7 +121,7 @@ function sweepChart(cells: Cell[]): string {
     const d = ps.map((c, i) => `${i ? 'L' : 'M'}${x(c.tools).toFixed(1)} ${y(c.input_tokens).toFixed(1)}`).join('');
     const dots = ps.map((c) => `<circle cx="${x(c.tools).toFixed(1)}" cy="${y(c.input_tokens).toFixed(1)}" r="4" fill="${COLORS[a] ?? '#666'}"><title>${a} @ ${c.tools}: ${fmt(c.input_tokens)}</title></circle>`).join('');
     const last = ps.at(-1);
-    const lab = last ? `<text x="${(x(last.tools) - 6).toFixed(1)}" y="${(y(last.input_tokens) - 10).toFixed(1)}" text-anchor="end" font-size="12" fill="${COLORS[a] ?? '#666'}">${a} ${fmt(last.input_tokens / 1000, 1)}k</text>` : '';
+    const lab = last ? `<text x="${(x(last.tools) - 6).toFixed(1)}" y="${(y(last.input_tokens) + (a === 'classic-toolsearch' ? 22 : -10)).toFixed(1)}" text-anchor="end" font-size="12" fill="${COLORS[a] ?? '#666'}">${a} ${fmt(last.input_tokens / 1000, 1)}k</text>` : '';
     return `<path d="${d}" fill="none" stroke="${COLORS[a] ?? '#666'}" stroke-width="2.5"/>${dots}${lab}`;
   });
   const xt = sizes.map((s) => `<text x="${x(s).toFixed(1)}" y="${bottom + 20}" text-anchor="middle" font-size="12" fill="#333">${s}</text>`);
