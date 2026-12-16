@@ -1,0 +1,137 @@
+[
+  {
+    "started": "2026-12-14T20:19:53.322Z",
+    "task": "T6",
+    "assistant_messages": 6,
+    "steps": [
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"SPIFF rules, qualifying deals, per-AE cap, Fraud Shield\",\"limit\":20}",
+        "result_summary": "/** List closed deals (bookings) in FY2027, sorted by close date, with optional filters. Paginated, max 50 per page. */ api.deals.list(args?: { /** Quarter of the close date. */ quarter?: \"Q1\" | \"Q2\" | \"Q3\" | \"Q4\"; type?…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "const s=await api.spiffs.list(); const p=await api.plans.get({plan_id:\"PLAN-AE-FY27\"}); let all=[],page=1,r;do{r=await api.deals.list({quarter:\"Q2\",page,page_size:50});all.push(...r.data);page++}while(r.has_more); return…",
+        "result_summary": "{\"s\":[{\"id\":\"SPIFF-Q2-FRAUD-SHIELD\",\"quarter\":\"Q2\",\"product\":\"Fraud Shield\",\"minArr\":20000,\"amountPerDeal\":500,\"maxDealsPerPayee\":5,\"name\":\"Q2 Fraud Shield SPIFF\",\"eligible_roles\":[\"AE\"],\"rules\":\"New-business deal closed…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "let all=[],page=1,r;do{r=await api.deals.list({quarter:\"Q2\",page,page_size:50});all.push(...r.data);page++}while(r.has_more); const q=all.filter(d=>d.type===\"new\"&&d.products.includes(\"Fraud Shield\")&&d.arr>=20000); cons…",
+        "result_summary": "{\"count\":72,\"capped\":36000,\"sum\":36000,\"calc\":{\"P-1129\":{\"n\":2,\"spiff\":1000,\"plan\":\"PLAN-AE-FY27\"},\"P-1109\":{\"n\":3,\"spiff\":1500,\"plan\":\"PLAN-AE-FY27\"},\"P-1115\":{\"n\":0,\"spiff\":0,\"plan\":\"PLAN-AE-FY27\"},\"P-1124\":{\"n\":1,\"spi…"
+      }
+    ],
+    "executes": 2,
+    "execute_errors": 0,
+    "verdict": "2 executions, none failed: the model chose to run more programs (exploring, splitting the work or checking its result)",
+    "file": "C--Users-mysel-AppData-Local-Temp-mcpbench-qGO4nn/45342014-304d-4b74-92df-bc69a474e6cf.jsonl"
+  },
+  {
+    "started": "2026-12-14T20:33:57.380Z",
+    "task": "T6",
+    "assistant_messages": 15,
+    "steps": [
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"SPIFF programs, rules, deals by quarter, Fraud Shield\",\"limit\":20}",
+        "result_summary": "/** List closed deals (bookings) in FY2027, sorted by close date, with optional filters. Paginated, max 50 per page. */ api.deals.list(args?: { /** Quarter of the close date. */ quarter?: \"Q1\" | \"Q2\" | \"Q3\" | \"Q4\"; type?…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "const s = await api.spiffs.list(); const p1 = await api.plans.get({plan_id:\"PLAN-AE-FY27\"}); let all=[];for(let p=1;;p++){const r=await api.deals.list({page:p,page_size:50});all.push(...r.data);if(!r.has_more)break;} ret…",
+        "result_summary": "{\"s\":[{\"id\":\"SPIFF-Q2-FRAUD-SHIELD\",\"quarter\":\"Q2\",\"product\":\"Fraud Shield\",\"minArr\":20000,\"amountPerDeal\":500,\"maxDealsPerPayee\":5,\"name\":\"Q2 Fraud Shield SPIFF\",\"eligible_roles\":[\"AE\"],\"rules\":\"New-business deal closed…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "let all=[];for(let p=1;;p++){const r=await api.deals.list({quarter:\"Q2\",page:p,page_size:50});all.push(...r.data);if(!r.has_more)break;} const q=all.filter(d=>d.type===\"new\"&&d.products.includes(\"Fraud Shield\")&&d.arr>=2…",
+        "result_summary": "{\"q\":72,\"canc\":[[\"D-27-00311\",\"2027-04-18\",\"2027-05-20\",\"P-1108\"],[\"D-27-00144\",\"2027-06-15\",\"2027-08-29\",\"P-1104\"]],\"dups\":[],\"capped\":36000,\"calcTotal\":36000,\"n\":72,\"diff\":[],\"errs\":[],\"payees\":46,\"unknown\":[]}"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "let all=[];for(let p=1;;p++){const r=await api.deals.list({quarter:\"Q2\",page:p,page_size:50});all.push(...r.data);if(!r.has_more)break;} const q=all.filter(d=>d.type===\"new\"&&d.products.includes(\"Fraud Shield\")&&d.arr>=2…",
+        "result_summary": "{\"by\":{\"P-1129\":2,\"P-1108\":4,\"P-1102\":2,\"P-1114\":1,\"P-1113\":1,\"P-1137\":3,\"P-1122\":2,\"P-1133\":3,\"P-1130\":4,\"P-1131\":1,\"P-1132\":2,\"P-1105\":1,\"P-1127\":1,\"P-1135\":1,\"P-1101\":3,\"P-1112\":1,\"P-1118\":2,\"P-1107\":5,\"P-1116\":3,\"P-1…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "const l=[];for(let p=1;;p++){const r=await api.payouts.list({quarter:\"Q2\",page:p,page_size:100});l.push(...r.data);if(!r.has_more)break;} const d=[];for(const x of l){const c=await api.calculations.get({payee_id:x.payee_…",
+        "result_summary": "{\"n\":44,\"d\":[[\"P-1107\",22959.45,22659.45,2500,5]]}"
+      },
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"audit log, adjustments, comments, disputes for payee payout\",\"limit\":12}",
+        "result_summary": "/** List disputes (payee inquiries about credits or statements). Paginated. */ api.disputes.list(args?: { /** Page number Default 1. */ page?: number; /** Items per page Default 25. */ page_size?: number; /** Free-text f…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "const a=await api.disputes.list({q:\"P-1107\",page_size:20});const b=await api.comments.list({q:\"P-1107\",page_size:20});return {a,b}",
+        "result_summary": "{\"a\":{\"data\":[{\"id\":\"DISP-0001\",\"payee_id\":\"payee_id-1\",\"subject\":\"subject-1\",\"state\":\"state-1\"},{\"id\":\"DISP-0002\",\"payee_id\":\"payee_id-2\",\"subject\":\"subject-2\",\"state\":\"state-2\"},{\"id\":\"DISP-0003\",\"payee_id\":\"payee_id-3…"
+      }
+    ],
+    "executes": 5,
+    "execute_errors": 0,
+    "verdict": "5 executions, none failed: the model chose to run more programs (exploring, splitting the work or checking its result)",
+    "file": "C--Users-mysel-AppData-Local-Temp-mcpbench-dk2KwC/be377050-cb1e-4e42-955a-65dca943c478.jsonl"
+  },
+  {
+    "started": "2026-12-14T20:39:59.189Z",
+    "task": "T6",
+    "assistant_messages": 9,
+    "steps": [
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"SPIFF rules, qualifying deals, Fraud Shield\",\"limit\":20}",
+        "result_summary": "/** List closed deals (bookings) in FY2027, sorted by close date, with optional filters. Paginated, max 50 per page. */ api.deals.list(args?: { /** Quarter of the close date. */ quarter?: \"Q1\" | \"Q2\" | \"Q3\" | \"Q4\"; type?…"
+      },
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"deals list, documents, comments, products\",\"limit\":20}",
+        "result_summary": "/** List plan documents (signed plan documents and acknowledgements). Paginated. */ api.documents.list(args?: { /** Page number Default 1. */ page?: number; /** Items per page Default 25. */ page_size?: number; /** Free-…"
+      },
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"SPIFF rules, qualifying deals, Fraud Shield\",\"limit\":20}",
+        "result_summary": "/** List closed deals (bookings) in FY2027, sorted by close date, with optional filters. Paginated, max 50 per page. */ api.deals.list(args?: { /** Quarter of the close date. */ quarter?: \"Q1\" | \"Q2\" | \"Q3\" | \"Q4\"; type?…"
+      },
+      {
+        "tool": "search",
+        "ok": true,
+        "input_summary": "{\"query\":\"deals list, documents, comments, products\",\"limit\":20}",
+        "result_summary": "/** List plan documents (signed plan documents and acknowledgements). Paginated. */ api.documents.list(args?: { /** Page number Default 1. */ page?: number; /** Items per page Default 25. */ page_size?: number; /** Free-…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "const s=await api.spiffs.list(); const p=await api.plans.get({plan_id:\"PLAN-AE-FY27\"}); const c=await api.comments.list({page_size:50}); return {s,p,c}",
+        "result_summary": "{\"s\":[{\"id\":\"SPIFF-Q2-FRAUD-SHIELD\",\"quarter\":\"Q2\",\"product\":\"Fraud Shield\",\"minArr\":20000,\"amountPerDeal\":500,\"maxDealsPerPayee\":5,\"name\":\"Q2 Fraud Shield SPIFF\",\"eligible_roles\":[\"AE\"],\"rules\":\"New-business deal closed…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "let all=[];for(let pg=1;;pg++){const r=await api.deals.list({quarter:\"Q2\",page:pg,page_size:50});all.push(...r.data);if(!r.has_more)break;} const q=all.filter(d=>d.type===\"new\"&&d.products.includes(\"Fraud Shield\")&&d.arr…",
+        "result_summary": "{\"n\":360,\"q\":72,\"by\":{\"P-1129\":[\"D-27-01006\",\"D-27-01009\"],\"P-1108\":[\"D-27-00311(X)\",\"D-27-00313\",\"D-27-00296\",\"D-27-00301\"],\"P-1102\":[\"D-27-00074\",\"D-27-00071\"],\"P-1114\":[\"D-27-00499\"],\"P-1113\":[\"D-27-00473\"],\"P-1137\":[…"
+      },
+      {
+        "tool": "execute",
+        "ok": true,
+        "input_summary": "let all=[];for(let pg=1;;pg++){const r=await api.deals.list({page:pg,page_size:50});all.push(...r.data);if(!r.has_more)break;} const q=all.filter(d=>d.close_date>=\"2027-04-01\"&&d.close_date<\"2027-07-01\"); const f=q.filte…",
+        "result_summary": "{\"all\":1437,\"q2\":360,\"qual\":72,\"p1107\":[[\"D-27-00250\",\"new\",22500,[{\"payee_id\":\"P-1107\",\"pct\":100}],\"closed_won\"],[\"D-27-00247\",\"new\",7000,[{\"payee_id\":\"P-1107\",\"pct\":100}],\"closed_won\"],[\"D-27-00245\",\"new\",43500,[{\"paye…"
+      }
+    ],
+    "executes": 3,
+    "execute_errors": 0,
+    "verdict": "3 executions, none failed: the model chose to run more programs (exploring, splitting the work or checking its result)",
+    "file": "C--Users-mysel-AppData-Local-Temp-mcpbench-3D5kO8/be18f819-f373-4275-b734-9d114748cc97.jsonl"
+  }
+]

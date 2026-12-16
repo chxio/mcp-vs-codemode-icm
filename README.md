@@ -109,6 +109,8 @@ Classic MCP grows by about 66k tokens from 20 to 500 endpoints; Code Mode grows 
 2. **Tool search fixes tool-definition bloat, not data bloat.** It had the smallest start-up footprint (it defers even Claude Code's own tools), but on data-heavy tasks it cost the same as classic MCP or more, because every raw result still flows through the model.
 3. **Code Mode fixes both.** Rows are filtered inside the sandbox (49–82 API calls per task in one or two executions), so the model sees 9–16 KB instead of 43–168 KB and needs 3–6 turns instead of 14–51.
 
+**Why did Code Mode sometimes take more than 3 turns?** On the deal-scan task (T6) its three runs took 4, 6 and 8 turns. The session transcripts show **no failed executions** in any of them: the extra turns were the model verifying its own result (re-checking cancelled deals, re-scanning the full year, and in one run cross-checking SPIFF payouts against the payroll ledger, where it found one of the discrepancies planted for T5). Step-by-step breakdown: [`results/transcripts-codemode-T6.json`](results/transcripts-codemode-T6.json), produced by `npm run inspect -- --task T6`.
+
 Note that token totals mix cheap cache reads with expensive cache writes and output, so cost is the fairest single number; `results/summary.md` has the token columns too.
 
 ## Run it yourself
