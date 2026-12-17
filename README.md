@@ -1,4 +1,4 @@
-# Classic MCP vs Code Mode: a benchmark on a real incentive plan
+# Classic MCP vs Code Mode: a benchmark on a fictional incentive plan
 
 Same API, same data, same model, same prompts. The only difference is how the agent reaches the API:
 
